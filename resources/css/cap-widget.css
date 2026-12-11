@@ -26,6 +26,8 @@ cap-widget {
     /* ── Texte ────────────────────────────────────────────── */
     --cap-color:            #374151;        /* urg_gray-700     */
     --cap-font:             inherit;
+    --cap-font-size:        15px;           /* défaut widget    */
+    --cap-font-weight:      500;            /* défaut widget    */
 
     /* ── Case à cocher ────────────────────────────────────── */
     --cap-checkbox-size:              24px;

@@ -8,6 +8,34 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ## [Unreleased]
 
+## [1.19.0] — 2026-12-11
+
+### Changed
+- **Widget mis à jour vers @cap.js/widget@0.1.66** :
+  - Le widget tourne maintenant sous une CSP stricte sans `eval` ni `new Function`
+  - `solve()` retourne le token courant uniquement s'il lui reste plus de 5 secondes
+    de validité ; il re-résout silencieusement sinon
+  - Correction : supprimer le widget pendant un solve ne bloque plus les appels
+    `solve()` suivants
+  - Nouvelles variables CSS : `--cap-font-size` (défaut `15px`) et
+    `--cap-font-weight` (défaut `500`)
+- **CSP de l'iframe allégée** : `unsafe-eval` retiré de `script-src` dans
+  `CapFrameController` — le widget n'en a plus besoin ; `wasm-unsafe-eval` est
+  conservé pour le WASM
+- **CSS** : `--cap-font-size` et `--cap-font-weight` ajoutés à `cap-widget.css`
+  avec leurs valeurs par défaut
+
+### Notes de compatibilité
+- **capd@4.1.0 / capjs-core@0.1.24** : Le serveur Cap vérifie désormais la
+  présence de signaux navigateur dans le token (collectés automatiquement par le
+  widget). Les tokens générés sans le widget (Postman, scripts) échoueront sur
+  capd@4.1.0+. Mettre à jour le widget en même temps que le serveur.
+
+> **Après `composer update`**, re-publier les assets :
+> ```bash
+> php artisan vendor:publish --tag=cap-assets --force
+> ```
+
 ## [1.18.0] — 2026-11-27
 
 ### Changed

@@ -13,7 +13,7 @@ class CapFrameController
             ->withHeaders([
                 'Content-Security-Policy' =>
                     "default-src 'none'; " .
-                    "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; " .
+                    "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; " .
                     "style-src 'self' 'unsafe-inline'; " .
                     "connect-src {$this->connectSrc()}; " .
                     "worker-src blob:; " .
