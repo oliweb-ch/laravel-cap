@@ -8,6 +8,16 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ## [Unreleased]
 
+## [1.20.0] — 2026-12-11
+
+### Added
+- **`Cap::verifyDetailed(string $token): array`** — retourne la réponse complète
+  de `/siteverify` au lieu d'un simple booléen. Donne accès aux champs optionnels
+  renvoyés par capd : `riskFlags`, `behavior`, `agent`, `account` (account
+  protection bêta), `device.pawprint`, `rules`, etc.
+  Respecte `fail_open` de la même façon que `verify()`.
+  Disponible sur la façade : `Cap::verifyDetailed($token)`.
+
 ## [1.19.0] — 2026-12-11
 
 ### Changed

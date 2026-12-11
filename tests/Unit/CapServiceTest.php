@@ -178,6 +178,66 @@ class CapServiceTest extends TestCase
         $this->assertFalse($result);
     }
 
+    // -------------------------------------------------------------------------
+    // verifyDetailed()
+    // -------------------------------------------------------------------------
+
+    #[Test]
+    public function verify_detailed_returns_full_response_array_on_success(): void
+    {
+        Http::fake([
+            'https://cap.test/site-key/siteverify' => Http::response([
+                'success'   => true,
+                'riskFlags' => [],
+                'behavior'  => ['score' => 0.9, 'verdict' => 'ok'],
+                'account'   => ['verdict' => 'allow', 'pawprint' => 'abc123'],
+            ]),
+        ]);
+
+        $result = app(Cap::class)->verifyDetailed('valid-token');
+
+        $this->assertTrue($result['success']);
+        $this->assertSame([], $result['riskFlags']);
+        $this->assertSame('ok', $result['behavior']['verdict']);
+        $this->assertSame('abc123', $result['account']['pawprint']);
+    }
+
+    #[Test]
+    public function verify_detailed_returns_false_success_when_cap_rejects_token(): void
+    {
+        Http::fake([
+            'https://cap.test/site-key/siteverify' => Http::response(['success' => false]),
+        ]);
+
+        $result = app(Cap::class)->verifyDetailed('invalid-token');
+
+        $this->assertFalse($result['success']);
+    }
+
+    #[Test]
+    public function verify_detailed_returns_false_success_on_infra_error(): void
+    {
+        Http::fake([
+            'https://cap.test/site-key/siteverify' => Http::response([], 500),
+        ]);
+
+        $result = app(Cap::class)->verifyDetailed('any-token');
+
+        $this->assertFalse($result['success']);
+    }
+
+    #[Test]
+    public function verify_detailed_returns_true_success_on_infra_error_when_fail_open(): void
+    {
+        Http::fake([
+            'https://cap.test/site-key/siteverify' => Http::response([], 500),
+        ]);
+
+        $result = $this->capWithFailOpen()->verifyDetailed('any-token');
+
+        $this->assertTrue($result['success']);
+    }
+
     private function capWithFailOpen(): Cap
     {
         $this->app['config']->set('cap.fail_open', true);

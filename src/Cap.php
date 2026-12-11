@@ -16,6 +16,41 @@ class Cap
 
     public function verify(string $token): bool
     {
+        $data = $this->call($token);
+        if ($data === null) return $this->failOpen();
+        return (bool) ($data['success'] ?? false);
+    }
+
+    public function verifyOrFail(string $token): void
+    {
+        if (! $this->verify($token)) {
+            throw new CapVerificationException();
+        }
+    }
+
+    /**
+     * Vérifie le token et retourne la réponse complète de /siteverify.
+     *
+     * Utile pour accéder aux champs optionnels : riskFlags, behavior, agent,
+     * account (account protection), device.pawprint, rules, etc.
+     *
+     * En cas de panne infra (timeout, 5xx), respecte fail_open :
+     * retourne ['success' => true] si fail_open est actif, ['success' => false] sinon.
+     */
+    public function verifyDetailed(string $token): array
+    {
+        $data = $this->call($token);
+        if ($data === null) return ['success' => $this->failOpen()];
+        return $data;
+    }
+
+    /**
+     * Exécute la requête HTTP vers /siteverify et gère les erreurs.
+     *
+     * @return array|null  null = panne infra (timeout / 5xx)
+     */
+    private function call(string $token): ?array
+    {
         try {
             $response = $this->http
                 ->timeout($this->config['timeout'])
@@ -31,7 +66,7 @@ class Cap
                 exceptionMessage: $e->getMessage(),
                 occurredAt: new \DateTimeImmutable(),
             ));
-            return $this->failOpen();
+            return null;
         }
 
         if ($response->serverError()) {
@@ -41,7 +76,7 @@ class Cap
                 exceptionMessage: 'HTTP ' . $response->status(),
                 occurredAt: new \DateTimeImmutable(),
             ));
-            return $this->failOpen();
+            return null;
         }
 
         if ($response->clientError()) {
@@ -49,24 +84,15 @@ class Cap
                 endpoint: $this->siteVerifyUrl(),
                 statusCode: $response->status(),
             ));
-            // fail_open ne couvre pas les erreurs 4xx : le serveur Cap est joignable
-            // et répond — ce n'est pas une défaillance d'infrastructure.
-            return false;
+            return ['success' => false];
         }
 
-        return (bool) ($response->json('success') ?? false);
+        return $response->json() ?? ['success' => false];
     }
 
     private function failOpen(): bool
     {
         return (bool) ($this->config['fail_open'] ?? false);
-    }
-
-    public function verifyOrFail(string $token): void
-    {
-        if (! $this->verify($token)) {
-            throw new CapVerificationException();
-        }
     }
 
     private function siteVerifyUrl(): string
