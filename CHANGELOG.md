@@ -8,6 +8,19 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ## [Unreleased]
 
+## [1.21.0] — 2026-12-17
+
+### Changed
+- **Widget mis à jour vers @cap.js/widget@0.1.67** :
+  - Animations et états d'erreur redessinés pour plus de clarté
+  - Le widget JS passe de ~58 Ko à ~76 Ko (nouvelles animations embarquées)
+
+### Added
+- **`cap-floating.js`** — nouveau fichier publié dans `public/vendor/cap/cap-floating.js`.
+  Permet d'attacher le widget Cap à un bouton via `data-cap-floating="#mon-cap-widget"` :
+  le widget s'affiche en flottant au-dessus du bouton, résout le CAPTCHA silencieusement
+  puis re-soumet le clic. Inclure avec la nouvelle directive **`@capFloatingScript`**.
+
 ## [1.20.0] — 2026-12-11
 
 ### Added

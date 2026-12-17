@@ -15,7 +15,7 @@ Cap works without tracking, cookies, or third-party services. This package integ
 > The PHP verification layer (`Cap::verify`, middleware, rule) calls `/siteverify` and is compatible
 > with any Cap server version.
 >
-> The bundled widget (`cap-widget.js@0.1.66`) targets **capd v4**. It sends behavior scoring data
+> The bundled widget (`cap-widget.js@0.1.67`) targets **capd v4**. It sends behavior scoring data
 > and browser signals introduced in that version. Using it against a Cap v3 server with
 > instrumentation enabled will likely cause `[instr_timeout]` errors. Basic PoW without instrumentation may still work, but
 > this combination is untested and unsupported.
@@ -269,6 +269,7 @@ cap-widget {
 | `@capStyles` | `<link>` loading the theme from `public/vendor/cap/cap-widget.css` |
 | `@capConfig` | `<script>` exposing `window.CAP_API_ENDPOINT` and `window.CAP_TOKEN_FIELD` |
 | `@capFrame` | Renders the Cap widget in an isolated iframe with a permissive CSP — the parent page keeps a strict CSP without `'unsafe-eval'` |
+| `@capFloatingScript` | `<script>` loading `cap-floating.js` — enables the floating widget mode (see below) |
 
 #### Standard widget mode
 
@@ -319,6 +320,27 @@ document.getElementById('submit-btn').addEventListener('click', async (e) => {
 `Cap` creates a hidden `cap-widget` element in the background and exposes a `solve()` method that returns `{ token }`. No visible widget is rendered.
 
 `window.CAP_API_ENDPOINT` and `window.CAP_TOKEN_FIELD` are set by `@capConfig` from your PHP configuration, so you never need to hard-code the endpoint in JavaScript.
+
+#### Floating mode
+
+The floating mode attaches the Cap widget to any button: clicking the button pops the widget above it, waits for the user to verify, then re-fires the click automatically. No visible widget is embedded inside the form.
+
+```blade
+@capStyles
+@capScripts
+@capFloatingScript
+
+{{-- Hidden widget anchored to the submit button --}}
+<cap-widget id="my-cap" data-cap-api-endpoint="{{ config('cap.endpoint') }}"></cap-widget>
+
+<form method="POST" action="/contact">
+    @csrf
+    <input type="hidden" name="cap-token">
+    <button type="submit" data-cap-floating="#my-cap">Submit</button>
+</form>
+```
+
+`cap-floating.js` auto-initialises on `DOMContentLoaded` and watches for new `[data-cap-floating]` elements via `MutationObserver`.
 
 #### Iframe mode (strict CSP — no `'unsafe-eval'`)
 

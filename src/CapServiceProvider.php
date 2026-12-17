@@ -35,6 +35,7 @@ class CapServiceProvider extends ServiceProvider
 
             $this->publishes([
                 __DIR__ . '/../resources/js/cap-widget.js'         => public_path('vendor/cap/cap-widget.js'),
+                __DIR__ . '/../resources/js/cap-floating.js'        => public_path('vendor/cap/cap-floating.js'),
                 __DIR__ . '/../resources/css/cap-widget.css'        => public_path('vendor/cap/cap-widget.css'),
                 __DIR__ . '/../resources/wasm/cap_wasm_bg.wasm'     => public_path('vendor/cap/cap_wasm_bg.wasm'),
                 __DIR__ . '/../resources/wasm/cap_wasm.js'          => public_path('vendor/cap/cap_wasm.js'),
@@ -191,6 +192,13 @@ class CapServiceProvider extends ServiceProvider
 
         Blade::directive('capStyles', function () {
             return "<?php echo '<link rel=\"stylesheet\" href=\"' . e(asset('vendor/cap/cap-widget.css')) . '\">'; ?>";
+        });
+
+        Blade::directive('capFloatingScript', function (string $expression) {
+            if (empty(trim($expression))) {
+                return "<?php echo '<script src=\"' . e(asset('vendor/cap/cap-floating.js')) . '\"></script>'; ?>";
+            }
+            return "<?php echo '<script nonce=\"' . e({$expression}) . '\" src=\"' . e(asset('vendor/cap/cap-floating.js')) . '\"></script>'; ?>";
         });
 
         Blade::directive('capConfig', function (string $expression) {
