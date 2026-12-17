@@ -8,6 +8,13 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ## [Unreleased]
 
+## [1.21.1] — 2026-12-17
+
+### Fixed
+- **Widget mis à jour vers @cap.js/widget@0.1.68** : corrige un texte invisible
+  sur Linux quand la police "System" de Wine est installée (`font-family: system`
+  → `system-ui`).
+
 ## [1.21.0] — 2026-12-17
 
 ### Changed
