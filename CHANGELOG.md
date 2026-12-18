@@ -8,6 +8,13 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ## [Unreleased]
 
+## [1.21.2] — 2026-12-18
+
+### Changed
+- **Widget updated to @cap.js/widget@0.1.69** — bundles capjs-core@0.1.26:
+  - Blocks nodriver, zendriver and undetected-chromedriver element clicks
+  - Adds optional `data-cap-action` attribute (token bound to a named action, checked server-side by capd@4.1.3+)
+
 ## [1.21.1] — 2026-12-17
 
 ### Fixed
