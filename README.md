@@ -288,6 +288,23 @@ Include the Cap widget in any Blade form:
 
 The widget automatically injects a hidden `cap-token` field (or the value of `CAP_TOKEN_FIELD`) into its parent form upon successful verification.
 
+With an optional CSP nonce and/or a named action (requires capd@4.1.3+):
+
+```blade
+@cap('nonce-value', 'login')
+```
+
+Supported signatures:
+
+| Signature | Effect |
+|-----------|--------|
+| `@cap` | widget only |
+| `@cap('nonce')` | widget + CSP nonce |
+| `@cap(null, 'login')` | widget + action |
+| `@cap('nonce', 'login')` | widget + nonce + action |
+
+The `action` value must match `^[A-Za-z0-9][A-Za-z0-9_/-]{0,99}$` — an `InvalidArgumentException` is thrown at render time otherwise.
+
 `@capScripts` always injects `window.CAP_CUSTOM_WASM_URL` and `window.CAP_CUSTOM_HASHWX_URL` pointing to the locally published WASM files, so no external CDN is contacted at runtime.
 
 #### Programmatic mode
@@ -586,6 +603,18 @@ With a CSP nonce:
 
 ```blade
 <x-cap::livewire wire:model="capToken" :nonce="$nonce" />
+```
+
+With a named action (requires capd@4.1.3+):
+
+```blade
+<x-cap::livewire wire:model="capToken" :action="'login'" />
+```
+
+With both:
+
+```blade
+<x-cap::livewire wire:model="capToken" :nonce="$nonce" :action="'login'" />
 ```
 
 The component renders the `<cap-widget>` inside a `wire:ignore` container (survives

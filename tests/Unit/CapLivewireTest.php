@@ -2,12 +2,14 @@
 
 namespace LaravelCap\Tests\Unit;
 
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\ValidationException;
 use LaravelCap\Cap;
 use LaravelCap\Livewire\WithCap;
 use LaravelCap\Rules\CapRule;
 use LaravelCap\Tests\TestCase;
+use LaravelCap\View\Components\CapLivewire;
 use PHPUnit\Framework\Attributes\Test;
 
 /**
@@ -158,6 +160,25 @@ class CapLivewireTest extends TestCase
 
         $stub->callValidateCap('myCapToken');
         $this->assertSame('', $stub->myCapToken);
+    }
+
+    #[Test]
+    public function livewire_component_renders_action_attribute(): void
+    {
+        $html = Blade::renderComponent(new CapLivewire(action: 'login'));
+
+        $this->assertStringContainsString('data-cap-action="login"', $html);
+        $this->assertStringNotContainsString('data-cap-csp-nonce', $html);
+        $this->assertStringContainsString('data-cap-api-endpoint=', $html);
+    }
+
+    #[Test]
+    public function livewire_component_renders_nonce_and_action(): void
+    {
+        $html = Blade::renderComponent(new CapLivewire(nonce: 'abc123', action: 'register'));
+
+        $this->assertStringContainsString('data-cap-csp-nonce="abc123"', $html);
+        $this->assertStringContainsString('data-cap-action="register"', $html);
     }
 
     #[Test]

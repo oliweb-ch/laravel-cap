@@ -8,6 +8,12 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ## [Unreleased]
 
+## [1.22.0] — 2026-12-18
+
+### Added
+- **`@cap` directive**: optional second parameter `$action` — `@cap(null, 'login')` renders `data-cap-action="login"` on the widget. Invalid action values (must match `^[A-Za-z0-9][A-Za-z0-9_/-]{0,99}$`) throw an `InvalidArgumentException` at render time.
+- **`<x-cap::livewire>`**: new `action` prop — `:action="'login'"` forwards `data-cap-action` to the underlying `<cap-widget>`.
+
 ## [1.21.2] — 2026-12-18
 
 ### Changed

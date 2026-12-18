@@ -75,10 +75,21 @@ class CapServiceProvider extends ServiceProvider
     private function registerBladeDirectives(): void
     {
         Blade::directive('cap', function (string $expression) {
-            if (empty(trim($expression))) {
-                return "<?php echo '<cap-widget data-cap-api-endpoint=\"' . e(config('cap.endpoint')) . '\"></cap-widget>'; ?>";
+            return <<<PHP
+            <?php
+            [\$_capNonce, \$_capAction] = (function(\$__n = null, \$__a = null) {
+                return [\$__n, \$__a];
+            })({$expression});
+            if (\$_capAction !== null && !preg_match('/^[A-Za-z0-9][A-Za-z0-9_\\/-]{0,99}$/', \$_capAction)) {
+                throw new \\InvalidArgumentException('@cap: invalid action "' . \$_capAction . '".');
             }
-            return "<?php echo '<cap-widget data-cap-api-endpoint=\"' . e(config('cap.endpoint')) . '\" data-cap-csp-nonce=\"' . e({$expression}) . '\"></cap-widget>'; ?>";
+            \$_capHtml = '<cap-widget data-cap-api-endpoint="' . e(config('cap.endpoint')) . '"';
+            if (\$_capNonce  !== null) \$_capHtml .= ' data-cap-csp-nonce="' . e(\$_capNonce)  . '"';
+            if (\$_capAction !== null) \$_capHtml .= ' data-cap-action="'    . e(\$_capAction) . '"';
+            \$_capHtml .= '></cap-widget>';
+            echo \$_capHtml;
+            ?>
+            PHP;
         });
 
         Blade::directive('capScripts', function (string $expression) {

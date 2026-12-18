@@ -1,4 +1,4 @@
-@props(['nonce' => null])
+@props(['nonce' => null, 'action' => null])
 
 @php
     // Extrait le nom de la propriété depuis wire:model="propName"
@@ -32,6 +32,7 @@
 >
     <cap-widget
         data-cap-api-endpoint="{{ config('cap.endpoint') }}"
-        @if($nonce) data-cap-csp-nonce="{{ $nonce }}" @endif
+        @if($nonce)  data-cap-csp-nonce="{{ $nonce }}"   @endif
+        @if($action) data-cap-action="{{ $action }}"      @endif
     ></cap-widget>
 </div>

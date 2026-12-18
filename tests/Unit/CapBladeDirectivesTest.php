@@ -37,6 +37,40 @@ class CapBladeDirectivesTest extends TestCase
     }
 
     #[Test]
+    public function cap_directive_renders_action_attribute(): void
+    {
+        $html = Blade::render('@cap(null, \'login\')');
+
+        $this->assertStringContainsString('data-cap-action="login"', $html);
+        $this->assertStringNotContainsString('data-cap-csp-nonce', $html);
+        $this->assertStringContainsString('data-cap-api-endpoint=', $html);
+    }
+
+    #[Test]
+    public function cap_directive_renders_nonce_and_action(): void
+    {
+        $html = Blade::render('@cap(\'abc123\', \'register\')');
+
+        $this->assertStringContainsString('data-cap-csp-nonce="abc123"', $html);
+        $this->assertStringContainsString('data-cap-action="register"', $html);
+        $this->assertStringContainsString('data-cap-api-endpoint=', $html);
+    }
+
+    #[Test]
+    public function cap_directive_rejects_invalid_action(): void
+    {
+        $this->expectException(\Illuminate\View\ViewException::class);
+        Blade::render('@cap(null, \'<script>alert(1)</script>\')');
+    }
+
+    #[Test]
+    public function cap_directive_rejects_path_traversal_action(): void
+    {
+        $this->expectException(\Illuminate\View\ViewException::class);
+        Blade::render('@cap(null, \'../../etc/passwd\')');
+    }
+
+    #[Test]
     public function capScripts_directive_renders_script_tag_without_nonce(): void
     {
         $html = Blade::render('@capScripts');
