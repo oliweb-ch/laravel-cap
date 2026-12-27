@@ -92,6 +92,7 @@ CAP_FAIL_OPEN=false
 | `CAP_TOKEN_FIELD` | Name of the hidden field injected by the Cap widget                            | `cap-token` |
 | `CAP_TIMEOUT`     | HTTP timeout in seconds for the `/siteverify` request                          | `5`         |
 | `CAP_FAIL_OPEN`   | When `true`, let requests through on network/server errors (see below)         | `false`     |
+| `CAP_ISOLATE`     | `@capFrame` only: sandbox the instrumentation script away from the page        | `true`      |
 | `CAP_FRAME_ROUTE` | URL path for the iframe route (used by `@capFrame`)                            | `cap-frame` |
 
 ### Fail-open mode
@@ -397,7 +398,12 @@ This renders:
 </script>
 ```
 
-**`/cap-frame` route** is registered automatically by the service provider. Its `Content-Security-Policy` header includes `'unsafe-eval'`, `'wasm-unsafe-eval'`, `blob:`, and `img-src data:` — everything Cap needs — while `frame-ancestors 'self'` prevents embedding from external origins. `window.CAP_ISOLATE = true` is set inside the frame so the instrumentation sub-iframe runs in a fully sandboxed opaque origin.
+**`/cap-frame` route** is registered automatically by the service provider. Its `Content-Security-Policy` header includes `'unsafe-inline'`, `'wasm-unsafe-eval'`, `blob:`, and `img-src data:` — everything Cap needs — while `frame-ancestors 'self'` prevents embedding from external origins. By default, `window.CAP_ISOLATE = true` is set inside the frame so the instrumentation sub-iframe runs in a fully sandboxed opaque origin.
+
+**Isolation vs. blocking checks** — an isolated instrumentation script cannot read the host page. If the site key enables *Block automated browsers*, *Block automated input*, *Behavior check: Block* or blocks AI agents, Cap rejects the verification with HTTP 403 `instr_isolated`. You can either:
+
+- keep isolation (default) and set those options to Off or Report in the Cap dashboard;
+- or set `CAP_ISOLATE=false`. **The script sent by your Cap server then runs with access to your application's origin**, including the login and registration pages: only do this if you fully trust that server.
 
 **Token flow:**
 
@@ -510,7 +516,7 @@ Content-Security-Policy:
 >
 > **Recommended workaround:** use [`@capFrame`](#iframe-mode-strict-csp--no-unsafe-eval) — the widget
 > runs in a dedicated iframe with its own permissive CSP, leaving the parent page CSP strict.
-> `CAP_ISOLATE = true` is set automatically inside the iframe for an extra sandboxing layer.
+> `CAP_ISOLATE = true` is set inside the iframe by default for an extra sandboxing layer (see `CAP_ISOLATE`).
 >
 > **Alternative workarounds:**
 > - Set `window.CAP_ISOLATE = true` **before** `@capScripts` in direct mode — the instrumentation

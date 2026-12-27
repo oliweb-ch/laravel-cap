@@ -73,6 +73,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Isolation de l'instrumentation (mode iframe)
+    |--------------------------------------------------------------------------
+    |
+    | Quand true (défaut), le script d'instrumentation envoyé par le serveur Cap
+    | s'exécute dans un iframe sandboxé sans accès à la page. Les réglages
+    | bloquants de Cap (navigateurs et saisies automatisés, comportement, agents
+    | IA) refusent alors la vérification (instr_isolated).
+    |
+    | false autorise ces réglages, mais donne au script du serveur Cap l'accès à
+    | l'origine de votre application.
+    |
+    */
+    'isolate' => (bool) env('CAP_ISOLATE', true),
+
+    /*
+    |--------------------------------------------------------------------------
     | Alertes administrateur
     |--------------------------------------------------------------------------
     |

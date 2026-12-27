@@ -8,6 +8,9 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ## [Unreleased]
 
+### Added
+- **`CAP_ISOLATE`** (`cap.isolate`, default `true`): makes the instrumentation isolation of `@capFrame` configurable. Set it to `false` to use Cap's blocking checks, which otherwise fail with `instr_isolated`; the Cap server script then gets access to your application's origin.
+
 ## [1.22.0] — 2026-12-18
 
 ### Added
