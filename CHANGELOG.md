@@ -8,6 +8,19 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ## [Unreleased]
 
+## [1.23.0] — 2026-12-27
+
+### Added
+- **New config key `cap.isolate`** (env `CAP_ISOLATE`, default `true`): makes the instrumentation isolation of `@capFrame` configurable. Set it to `false` to use Cap's blocking checks, which otherwise fail with `instr_isolated`; the Cap server script then gets access to your application's origin.
+
+### Upgrade notes
+- No action required: the default keeps the previous behaviour.
+- If you already published `config/cap.php`, `CAP_ISOLATE` still works, since the package config is merged with yours. To have the key listed in your file, add:
+  ```php
+  'isolate' => (bool) env('CAP_ISOLATE', true),
+  ```
+- If you published the views (`cap-views`), update `resources/views/vendor/cap/frame.blade.php`: it still hardcodes `window.CAP_ISOLATE = true` and ignores the new key.
+
 ## [1.22.0] — 2026-12-18
 
 ### Added

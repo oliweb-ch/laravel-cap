@@ -76,6 +76,28 @@ class CapFrameViewTest extends TestCase
     }
 
     // -------------------------------------------------------------------------
+    // Isolation de l'instrumentation
+    // -------------------------------------------------------------------------
+
+    #[Test]
+    public function frame_view_isolates_instrumentation_by_default(): void
+    {
+        $content = $this->get(route('cap.frame'))->getContent();
+
+        $this->assertStringContainsString('window.CAP_ISOLATE = true;', $content);
+    }
+
+    #[Test]
+    public function frame_view_isolation_can_be_disabled(): void
+    {
+        $this->app['config']->set('cap.isolate', false);
+
+        $content = $this->get(route('cap.frame'))->getContent();
+
+        $this->assertStringContainsString('window.CAP_ISOLATE = false;', $content);
+    }
+
+    // -------------------------------------------------------------------------
     // M2 — postMessage avec origine explicite
     // -------------------------------------------------------------------------
 
