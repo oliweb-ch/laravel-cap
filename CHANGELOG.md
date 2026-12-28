@@ -8,6 +8,19 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ## [Unreleased]
 
+## [1.23.1] — 2026-12-28
+
+### Changed
+- **Widget updated to @cap.js/widget@0.1.70** (`cap-widget.js` and `cap-floating.js`):
+  - Faster hashwx solving, which now starts before the click
+  - Screen reader labels and status announcements
+  - Floating mode: respects `prefers-reduced-motion` and keeps keyboard focus
+  - The "Cap" attribution link is now enforced: the widget restores it when it is hidden or covered
+
+### Upgrade notes
+- Re-publish the assets: `php artisan vendor:publish --tag=cap-assets --force`. This also overwrites a customised `public/vendor/cap/cap-widget.css`.
+- The commented `cap-widget::part(attribution)` rule shipped in `cap-widget.css` never matched anything and has been removed.
+
 ## [1.23.0] — 2026-12-27
 
 ### Added

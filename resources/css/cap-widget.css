@@ -46,12 +46,8 @@ cap-widget {
     --cap-invalid-ring-color:         #ed1a2333;   /* urg_red-600 / 20% */
 }
 
-/* ── Lien d'attribution Cap (optionnel) ───────────────────────────────
- * Le widget affiche un lien "Cap" pointant vers trycap.dev.
- * La licence Apache 2.0 n'exige pas son affichage dans l'interface.
- * Décommentez le bloc ci-dessous pour le masquer.
- *
- * cap-widget::part(attribution) {
- *     display: none;
- * }
+/* ── Lien d'attribution Cap ───────────────────────────────────────────
+ * Le widget affiche un lien "Cap" pointant vers trycap.dev. Il n'expose
+ * aucun ::part pour le cibler et, depuis le widget 0.1.70, le rétablit
+ * s'il est masqué ou recouvert.
  */
