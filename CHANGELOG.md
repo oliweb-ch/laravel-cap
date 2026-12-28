@@ -8,6 +8,14 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ## [Unreleased]
 
+## [1.23.2] — 2026-12-28
+
+### Fixed
+- **Widget updated to @cap.js/widget@0.1.71**: the "Cap" label no longer jumps from the left when the widget starts out hidden (modal, tab, collapsed section).
+
+### Upgrade notes
+- Re-publish the assets: `php artisan vendor:publish --tag=cap-assets --force`. This also overwrites a customised `public/vendor/cap/cap-widget.css`.
+
 ## [1.23.1] — 2026-12-28
 
 ### Changed
