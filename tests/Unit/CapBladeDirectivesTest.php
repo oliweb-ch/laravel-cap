@@ -64,10 +64,10 @@ class CapBladeDirectivesTest extends TestCase
     }
 
     #[Test]
-    public function cap_directive_rejects_path_traversal_action(): void
+    public function cap_directive_rejects_action_with_space(): void
     {
         $this->expectException(\Illuminate\View\ViewException::class);
-        Blade::render('@cap(null, \'../../etc/passwd\')');
+        Blade::render('@cap(null, \'contact form\')');
     }
 
     #[Test]
@@ -165,5 +165,29 @@ class CapBladeDirectivesTest extends TestCase
         $html2 = Blade::render('@capConfig');
         $this->assertStringContainsString('new-endpoint.example.com', $html2);
         $this->assertStringNotContainsString('cap.test', $html2);
+    }
+
+    #[Test]
+    public function cap_directive_accepts_the_same_actions_as_cap(): void
+    {
+        foreach (['auth.login', str_repeat('a', 64)] as $action) {
+            $this->assertStringContainsString(
+                'data-cap-action="' . $action . '"',
+                Blade::render('@cap(null, $action)', ['action' => $action]),
+            );
+        }
+    }
+
+    #[Test]
+    public function cap_directive_rejects_actions_cap_would_drop(): void
+    {
+        foreach ([str_repeat('a', 65), "login\n", ''] as $action) {
+            try {
+                Blade::render('@cap(null, $action)', ['action' => $action]);
+                $this->fail('Action acceptée : ' . json_encode($action));
+            } catch (\Illuminate\View\ViewException $e) {
+                $this->assertStringContainsString('invalid action', $e->getMessage());
+            }
+        }
     }
 }

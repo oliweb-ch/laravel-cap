@@ -22,7 +22,7 @@ class CapAlertsTest extends TestCase
         Event::fake();
         Http::fake(['*' => Http::failedConnection()]);
 
-        app(Cap::class)->verify('any-token');
+        app(Cap::class)->verify('site-key:id:any');
 
         Event::assertDispatched(CapServerUnreachable::class, function ($event) {
             return str_contains($event->endpoint, 'siteverify')
@@ -37,7 +37,7 @@ class CapAlertsTest extends TestCase
         Event::fake();
         Http::fake(['*' => Http::response([], 500)]);
 
-        app(Cap::class)->verify('any-token');
+        app(Cap::class)->verify('site-key:id:any');
 
         Event::assertDispatched(CapServerUnreachable::class);
     }
@@ -48,7 +48,7 @@ class CapAlertsTest extends TestCase
         Event::fake();
         Http::fake(['*' => Http::response([], 503)]);
 
-        app(Cap::class)->verify('any-token');
+        app(Cap::class)->verify('site-key:id:any');
 
         Event::assertDispatched(CapServerUnreachable::class);
     }
@@ -59,7 +59,7 @@ class CapAlertsTest extends TestCase
         Event::fake();
         Http::fake(['*' => Http::response([], 401)]);
 
-        app(Cap::class)->verify('any-token');
+        app(Cap::class)->verify('site-key:id:any');
 
         Event::assertDispatched(CapMisconfigured::class, fn ($e) => $e->statusCode === 401);
     }
@@ -70,7 +70,7 @@ class CapAlertsTest extends TestCase
         Event::fake();
         Http::fake(['*' => Http::response([], 403)]);
 
-        app(Cap::class)->verify('any-token');
+        app(Cap::class)->verify('site-key:id:any');
 
         Event::assertDispatched(CapMisconfigured::class, fn ($e) => $e->statusCode === 403);
     }
@@ -81,7 +81,7 @@ class CapAlertsTest extends TestCase
         Event::fake();
         Http::fake(['*' => Http::response([], 404)]);
 
-        app(Cap::class)->verify('any-token');
+        app(Cap::class)->verify('site-key:id:any');
 
         Event::assertDispatched(CapMisconfigured::class, fn ($e) => $e->statusCode === 404);
     }
@@ -92,7 +92,7 @@ class CapAlertsTest extends TestCase
         Event::fake();
         Http::fake(['*' => Http::response(['success' => false])]);
 
-        $result = app(Cap::class)->verify('bad-token');
+        $result = app(Cap::class)->verify('site-key:id:bad');
 
         $this->assertFalse($result);
         Event::assertNotDispatched(CapServerUnreachable::class);
@@ -105,7 +105,7 @@ class CapAlertsTest extends TestCase
         Event::fake();
         Http::fake(['*' => Http::response(['success' => true])]);
 
-        $result = app(Cap::class)->verify('valid-token');
+        $result = app(Cap::class)->verify('site-key:id:valid');
 
         $this->assertTrue($result);
         Event::assertNotDispatched(CapServerUnreachable::class);
@@ -121,7 +121,7 @@ class CapAlertsTest extends TestCase
         $this->app['config']->set('cap.fail_open', true);
         $this->app->forgetInstance(Cap::class);
 
-        $result = app(Cap::class)->verify('any-token');
+        $result = app(Cap::class)->verify('site-key:id:any');
 
         $this->assertTrue($result);
         Event::assertDispatched(CapServerUnreachable::class, fn ($e) => $e->failOpen === true);
@@ -136,7 +136,7 @@ class CapAlertsTest extends TestCase
         $this->app['config']->set('cap.fail_open', true);
         $this->app->forgetInstance(Cap::class);
 
-        $result = app(Cap::class)->verify('any-token');
+        $result = app(Cap::class)->verify('site-key:id:any');
 
         $this->assertTrue($result);
         Event::assertDispatched(CapServerUnreachable::class, fn ($e) => $e->failOpen === true);
@@ -153,7 +153,7 @@ class CapAlertsTest extends TestCase
         $this->app['config']->set('cap.fail_open', true);
         $this->app->forgetInstance(Cap::class);
 
-        $result = app(Cap::class)->verify('any-token');
+        $result = app(Cap::class)->verify('site-key:id:any');
 
         $this->assertFalse($result);
         Event::assertDispatched(CapMisconfigured::class);
@@ -234,7 +234,7 @@ class CapAlertsTest extends TestCase
         Event::fake();
         Http::fake(['*' => Http::failedConnection()]);
 
-        app(Cap::class)->verify('any-token');
+        app(Cap::class)->verify('site-key:id:any');
 
         Event::assertDispatched(CapServerUnreachable::class, function ($event) {
             $serialized = json_encode([

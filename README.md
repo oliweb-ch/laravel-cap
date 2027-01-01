@@ -155,8 +155,9 @@ problem (wrong secret, wrong site key, wrong endpoint):
 | `$endpoint` | `string` | The URL that was called (no secret) |
 | `$statusCode` | `int` | HTTP status code (401, 403, 404, ...) |
 
-> **Never triggers an alert**: a refused token (`success: false` with HTTP 200, or `Token not found`,
-> `Token expired`, `Action mismatch`) is normal operation and dispatches no event.
+> **Never triggers an alert**: a refused token (`success: false` with HTTP 200, `Token not found`,
+> `Token expired`, `Action mismatch`, or an empty or malformed token, rejected without calling Cap)
+> is normal operation and dispatches no event.
 
 ### Built-in mail listener
 
@@ -304,7 +305,7 @@ Supported signatures:
 | `@cap(null, 'login')` | widget + action |
 | `@cap('nonce', 'login')` | widget + nonce + action |
 
-The `action` value must match `^[A-Za-z0-9][A-Za-z0-9_/-]{0,99}$` — an `InvalidArgumentException` is thrown at render time otherwise.
+The `action` value must match `^[\w./-]{1,64}$` (the format Cap keeps) — an `InvalidArgumentException` is thrown at render time otherwise.
 
 `@capScripts` always injects `window.CAP_CUSTOM_WASM_URL` and `window.CAP_CUSTOM_HASHWX_URL` pointing to the locally published WASM files, so no external CDN is contacted at runtime.
 
@@ -549,7 +550,8 @@ Cap::verify($token, 'login');                 // facade / service, also verifyOr
 $this->validateCap(action: 'login');          // Livewire
 ```
 
-Set the action in server code, never from the request. `@capFrame` cannot set an action: do not
+A mismatch is logged as a warning (`Cap: action mismatch`), so a typo between the view and the
+server does not go unnoticed. Set the action in server code, never from the request. `@capFrame` cannot set an action: do not
 require one for a form that uses it.
 
 ### Account protection

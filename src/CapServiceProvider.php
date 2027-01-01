@@ -80,7 +80,7 @@ class CapServiceProvider extends ServiceProvider
             [\$_capNonce, \$_capAction] = (function(\$__n = null, \$__a = null) {
                 return [\$__n, \$__a];
             })({$expression});
-            if (\$_capAction !== null && !preg_match('/^[A-Za-z0-9][A-Za-z0-9_\\/-]{0,99}$/', \$_capAction)) {
+            if (\$_capAction !== null && !preg_match('/^[\\w.\\/-]{1,64}\\z/', \$_capAction)) {
                 throw new \\InvalidArgumentException('@cap: invalid action "' . \$_capAction . '".');
             }
             \$_capHtml = '<cap-widget data-cap-api-endpoint="' . e(config('cap.endpoint')) . '"';

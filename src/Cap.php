@@ -3,6 +3,7 @@
 namespace LaravelCap;
 
 use Illuminate\Http\Client\Factory as HttpFactory;
+use Illuminate\Support\Facades\Log;
 use LaravelCap\Events\CapMisconfigured;
 use LaravelCap\Events\CapServerUnreachable;
 use LaravelCap\Exceptions\CapVerificationException;
@@ -69,6 +70,13 @@ class Cap
      */
     private function call(string $token, array $extra = []): ?array
     {
+        // Un jeton Cap compte trois segments non vides. Sans ce filtre, un robot
+        // obtient un 400 « Missing required parameters » et déclenche les alertes.
+        $parts = explode(':', $token);
+        if (count($parts) !== 3 || in_array('', $parts, true)) {
+            return ['success' => false];
+        }
+
         try {
             $response = $this->http
                 ->timeout($this->config['timeout'])
@@ -100,7 +108,14 @@ class Cap
 
         if ($response->clientError()) {
             // Jeton refusé (rejoué, expiré, autre action) : rien à alerter.
-            if (in_array($response->json('error'), self::TOKEN_REFUSALS, true)) {
+            $error = $response->json('error');
+
+            if (in_array($error, self::TOKEN_REFUSALS, true)) {
+                // Une faute de frappe entre la vue et le serveur bloquerait tout le monde.
+                if ($error === 'Action mismatch') {
+                    Log::warning('Cap: action mismatch', ['expected' => $extra['action'] ?? null]);
+                }
+
                 return ['success' => false];
             }
 

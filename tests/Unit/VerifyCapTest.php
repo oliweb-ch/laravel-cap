@@ -21,7 +21,7 @@ class VerifyCapTest extends TestCase
             'https://cap.test/site-key/siteverify' => Http::response(['success' => true]),
         ]);
 
-        $request = Request::create('/test', 'POST', ['cap-token' => 'valid-token']);
+        $request = Request::create('/test', 'POST', ['cap-token' => 'site-key:id:valid']);
         $response = app(VerifyCap::class)->handle($request, fn($r) => new Response('ok'));
 
         $this->assertEquals(200, $response->getStatusCode());
@@ -34,7 +34,7 @@ class VerifyCapTest extends TestCase
             'https://cap.test/site-key/siteverify' => Http::response(['success' => false]),
         ]);
 
-        $request = Request::create('/test', 'POST', ['cap-token' => 'invalid-token']);
+        $request = Request::create('/test', 'POST', ['cap-token' => 'site-key:id:invalid']);
 
         try {
             app(VerifyCap::class)->handle($request, fn($r) => new Response('ok'));
@@ -71,7 +71,7 @@ class VerifyCapTest extends TestCase
             'https://cap.test/site-key/siteverify' => Http::response(['success' => true]),
         ]);
 
-        $request = Request::create('/test', 'POST', ['my-cap-token' => 'valid-token']);
+        $request = Request::create('/test', 'POST', ['my-cap-token' => 'site-key:id:valid']);
         $response = app(VerifyCap::class)->handle($request, fn($r) => new Response('ok'));
 
         $this->assertEquals(200, $response->getStatusCode());
@@ -87,7 +87,7 @@ class VerifyCapTest extends TestCase
         $this->app['config']->set('cap.fail_open', true);
         $this->app->forgetInstance(Cap::class);
 
-        $request = Request::create('/test', 'POST', ['cap-token' => 'some-token']);
+        $request = Request::create('/test', 'POST', ['cap-token' => 'site-key:id:some']);
         $response = app(VerifyCap::class)->handle($request, fn($r) => new Response('ok'));
 
         $this->assertEquals(200, $response->getStatusCode());
@@ -106,7 +106,7 @@ class VerifyCapTest extends TestCase
 
         Route::post('/cap-test', fn () => response('ok'))->middleware('cap.verify');
 
-        $this->post('/cap-test', ['cap-token' => 'valid-token'])->assertStatus(200);
+        $this->post('/cap-test', ['cap-token' => 'site-key:id:valid'])->assertStatus(200);
     }
 
     #[Test]
@@ -116,7 +116,7 @@ class VerifyCapTest extends TestCase
 
         Route::post('/cap-test', fn () => response('ok'))->middleware('cap.verify:login');
 
-        $this->post('/cap-test', ['cap-token' => 'valid-token', 'action' => 'register'])->assertStatus(200);
+        $this->post('/cap-test', ['cap-token' => 'site-key:id:valid', 'action' => 'register'])->assertStatus(200);
 
         Http::assertSent(fn ($request) => $request['action'] === 'login');
     }

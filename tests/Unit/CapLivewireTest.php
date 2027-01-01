@@ -66,7 +66,7 @@ class CapLivewireTest extends TestCase
         Http::fake(['*' => Http::response(['success' => true])]);
 
         $stub = $this->makeStub();
-        $stub->capToken = 'valid-token';
+        $stub->capToken = 'site-key:id:valid';
 
         // Should not throw
         $stub->callValidateCap();
@@ -81,7 +81,7 @@ class CapLivewireTest extends TestCase
         Http::fake(['*' => Http::response(['success' => true])]);
 
         $stub = $this->makeStub();
-        $stub->capToken = 'valid-token';
+        $stub->capToken = 'site-key:id:valid';
         $stub->callValidateCap(action: 'login');
 
         Http::assertSent(fn ($request) => $request['action'] === 'login');
@@ -93,7 +93,7 @@ class CapLivewireTest extends TestCase
         Http::fake(['*' => Http::response(['success' => false])]);
 
         $stub = $this->makeStub();
-        $stub->capToken = 'bad-token';
+        $stub->capToken = 'site-key:id:bad';
 
         $this->expectException(ValidationException::class);
         $stub->callValidateCap();
@@ -113,7 +113,7 @@ class CapLivewireTest extends TestCase
     public function reset_cap_clears_token_and_dispatches_browser_event(): void
     {
         $stub = $this->makeStub();
-        $stub->capToken = 'some-token';
+        $stub->capToken = 'site-key:id:some';
 
         $stub->callResetCap();
 
@@ -125,7 +125,7 @@ class CapLivewireTest extends TestCase
     public function exception_hook_resets_cap_on_validation_exception(): void
     {
         $stub = $this->makeStub();
-        $stub->capToken = 'some-token';
+        $stub->capToken = 'site-key:id:some';
 
         $validator = \Illuminate\Support\Facades\Validator::make([], ['name' => 'required']);
         $e = new ValidationException($validator);
@@ -140,11 +140,11 @@ class CapLivewireTest extends TestCase
     public function exception_hook_does_not_reset_cap_on_other_exceptions(): void
     {
         $stub = $this->makeStub();
-        $stub->capToken = 'some-token';
+        $stub->capToken = 'site-key:id:some';
 
         $stub->exception(new \RuntimeException('other'), fn() => null);
 
-        $this->assertSame('some-token', $stub->capToken);
+        $this->assertSame('site-key:id:some', $stub->capToken);
         $this->assertEmpty($stub->dispatchedEvents);
     }
 
@@ -155,7 +155,7 @@ class CapLivewireTest extends TestCase
 
         // Extend stub to add 'myCapToken' property
         $stub = new class extends StubComponent {
-            public string $myCapToken = 'valid-token';
+            public string $myCapToken = 'site-key:id:valid';
 
             public function validate(array $rules, array $messages = [], array $attributes = []): array
             {
