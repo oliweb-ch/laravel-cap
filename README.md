@@ -147,7 +147,7 @@ Dispatched when the Cap server cannot be reached:
 
 #### `CapMisconfigured`
 
-Dispatched when `/siteverify` returns an HTTP 4xx response, indicating a configuration
+Dispatched when `/siteverify` returns an HTTP 4xx response indicating a configuration
 problem (wrong secret, wrong site key, wrong endpoint):
 
 | Property | Type | Description |
@@ -155,8 +155,8 @@ problem (wrong secret, wrong site key, wrong endpoint):
 | `$endpoint` | `string` | The URL that was called (no secret) |
 | `$statusCode` | `int` | HTTP status code (401, 403, 404, ...) |
 
-> **Never triggers an alert**: a token explicitly refused by the server (`success: false`)
-> is normal operation and dispatches no event.
+> **Never triggers an alert**: a refused token (`success: false` with HTTP 200, or `Token not found`,
+> `Token expired`, `Action mismatch`) is normal operation and dispatches no event.
 
 ### Built-in mail listener
 
@@ -536,6 +536,39 @@ Route::post('/contact', [ContactController::class, 'store'])
 
 Returns HTTP `422` with the message `Cap verification failed.` if the token is missing or invalid.
 
+### Expected action
+
+`data-cap-action` alone protects nothing: pass the expected action on the server too, otherwise
+a token obtained on `/login` is still accepted on `/register`. Requires capd@4.1.3+ (older
+servers silently ignore it).
+
+```php
+->middleware('cap.verify:login');            // middleware
+new CapRule(action: 'login')                  // validation rule
+Cap::verify($token, 'login');                 // facade / service, also verifyOrFail()
+$this->validateCap(action: 'login');          // Livewire
+```
+
+Set the action in server code, never from the request. `@capFrame` cannot set an action: do not
+require one for a form that uses it.
+
+### Account protection
+
+`verifyDetailed()` forwards an `account` object to Cap and returns its verdict. `remoteip` is sent
+with it and defaults to `request()->ip()`: configure Laravel's trusted proxies if you are behind one.
+
+```php
+$result = Cap::verifyDetailed(
+    $request->input('cap-token'),
+    action: 'login',
+    account: ['event' => 'login', 'identifier' => $request->input('email')],
+);
+```
+
+Keep treating `success: false` as a failed captcha. With `fail_open` and an unreachable server, the
+result has no `account` key. This package only covers `/siteverify`: Cap's account protection also
+expects your application to call `/report` after the password check. See the Cap documentation.
+
 ### Validation rule
 
 Use `CapRule` inside a Form Request or an inline validator:
@@ -688,7 +721,7 @@ class ContactForm extends Component
 
 | Method | Description |
 |---|---|
-| `validateCap(string $property = 'capToken')` | Verifies the token via `CapRule`. Throws `ValidationException` if invalid. Clears the token on success. |
+| `validateCap(string $property = 'capToken', ?string $action = null)` | Verifies the token via `CapRule`. Throws `ValidationException` if invalid. Clears the token on success. |
 | `resetCap(string $property = 'capToken')` | Clears the token server-side and dispatches `cap-reset` to reset the widget. |
 
 #### Automatic reset on failure
@@ -714,6 +747,14 @@ always reset after a failed submission, forcing the user to solve the CAPTCHA ag
 No package-side changes are needed for Inertia: `CapRule` and the `cap.verify`
 middleware apply to Inertia requests exactly like regular form requests.
 
+Both examples below bind the token to a `contact` action. Require the same one on the
+server (see [Expected action](#expected-action)):
+
+```php
+Route::post('/contact', [ContactController::class, 'store'])
+    ->name('contact.store')
+    ->middleware('cap.verify:contact');
+```
 ### Vue 3 setup
 
 Declare `cap-widget` as a custom element in your Vite config to prevent Vue from
@@ -787,6 +828,7 @@ function submit() {
         <cap-widget
             ref="capWidget"
             :data-cap-api-endpoint="props.capEndpoint"
+            data-cap-action="contact"
             @solve="onCapSolve"
         />
 
@@ -832,7 +874,7 @@ export default function ContactForm({ capEndpoint }) {
         <form onSubmit={submit}>
             <input value={data.name} onChange={e => setData('name', e.target.value)} placeholder="Name" />
             <input value={data.email} onChange={e => setData('email', e.target.value)} placeholder="Email" />
-            <cap-widget ref={capRef} data-cap-api-endpoint={capEndpoint} />
+            <cap-widget ref={capRef} data-cap-api-endpoint={capEndpoint} data-cap-action="contact" />
             <button type="submit" disabled={processing}>Send</button>
         </form>
     )

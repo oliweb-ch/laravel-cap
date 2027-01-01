@@ -3,10 +3,13 @@
 namespace LaravelCap\Tests\Unit;
 
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 use LaravelCap\Cap;
+use LaravelCap\Events\CapMisconfigured;
 use LaravelCap\Exceptions\CapVerificationException;
 use LaravelCap\Tests\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
 class CapServiceTest extends TestCase
@@ -119,6 +122,81 @@ class CapServiceTest extends TestCase
         ]);
 
         $this->assertFalse($this->capWithFailOpen()->verify('replayed-token'));
+    }
+
+    // -------------------------------------------------------------------------
+    // action, account, remoteip
+    // -------------------------------------------------------------------------
+
+    #[Test]
+    public function it_sends_only_secret_and_response_by_default(): void
+    {
+        Http::fake(['*' => Http::response(['success' => true])]);
+
+        app(Cap::class)->verify('my-token');
+
+        Http::assertSent(fn (Request $r) => array_keys($r->data()) === ['secret', 'response']);
+    }
+
+    #[Test]
+    public function it_sends_the_expected_action(): void
+    {
+        Http::fake(['*' => Http::response(['success' => true])]);
+
+        app(Cap::class)->verifyOrFail('my-token', 'login');
+
+        Http::assertSent(fn (Request $r) => $r['action'] === 'login');
+    }
+
+    #[Test]
+    public function verify_detailed_sends_account_with_the_visitor_ip(): void
+    {
+        Http::fake(['*' => Http::response(['success' => true])]);
+
+        app(Cap::class)->verifyDetailed('my-token', account: ['event' => 'login']);
+
+        Http::assertSent(fn (Request $r) => $r['account'] === ['event' => 'login']
+            && $r['remoteip'] === '127.0.0.1');
+    }
+
+    #[Test]
+    public function verify_detailed_accepts_an_explicit_remoteip(): void
+    {
+        Http::fake(['*' => Http::response(['success' => true])]);
+
+        app(Cap::class)->verifyDetailed('my-token', account: ['event' => 'login'], remoteip: '203.0.113.7');
+
+        Http::assertSent(fn (Request $r) => $r['remoteip'] === '203.0.113.7');
+    }
+
+    #[Test]
+    #[DataProvider('tokenRefusals')]
+    public function a_refused_token_is_not_reported_as_misconfiguration(int $status, string $error): void
+    {
+        Event::fake([CapMisconfigured::class]);
+        Http::fake(['*' => Http::response(['success' => false, 'error' => $error], $status)]);
+
+        $this->assertFalse($this->capWithFailOpen()->verify('my-token', 'login'));
+        Event::assertNotDispatched(CapMisconfigured::class);
+    }
+
+    public static function tokenRefusals(): array
+    {
+        return [
+            'rejoué'       => [404, 'Token not found'],
+            'expiré'       => [403, 'Token expired'],
+            'autre action' => [403, 'Action mismatch'],
+        ];
+    }
+
+    #[Test]
+    public function a_wrong_secret_is_still_reported_as_misconfiguration(): void
+    {
+        Event::fake([CapMisconfigured::class]);
+        Http::fake(['*' => Http::response(['success' => false, 'error' => 'Invalid site key or secret'], 403)]);
+
+        $this->assertFalse(app(Cap::class)->verify('my-token'));
+        Event::assertDispatched(CapMisconfigured::class);
     }
 
     // -------------------------------------------------------------------------

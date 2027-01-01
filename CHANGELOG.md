@@ -8,6 +8,21 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ## [Unreleased]
 
+## [1.24.0] — 2027-01-01
+
+### Added
+- Expected action check: `cap.verify:login`, `new CapRule(action: 'login')`, `validateCap(action: 'login')` and an `$action` argument on `verify()`, `verifyOrFail()` and `verifyDetailed()`. Requires capd@4.1.3+.
+- `verifyDetailed()` accepts `account` and `remoteip` (account protection).
+
+### Fixed
+- A replayed or expired token no longer dispatches `CapMisconfigured` (nor sends an alert e-mail).
+
+### Upgrade notes
+- Nothing changes until you pass the new arguments. `data-cap-action` alone protects nothing: also require the action on the server.
+- Check that your Cap server is capd@4.1.3 or later before relying on the action check: older servers silently ignore it.
+- If you extend `Cap` or `VerifyCap`, or override `validateCap()`, update the method signatures.
+- `verify()` now receives a second argument (`null` by default) from the middleware and the rule: adjust test mocks that match on the exact arguments.
+
 ## [1.23.2] — 2026-12-28
 
 ### Fixed
@@ -599,7 +614,22 @@ pre-correction history described above; see v1.8.6.
 
 ---
 
-[Unreleased]: https://github.com/oliweb-ch/laravel-cap/compare/v1.13.0...HEAD
+[Unreleased]: https://github.com/oliweb-ch/laravel-cap/compare/v1.24.0...HEAD
+[1.24.0]: https://github.com/oliweb-ch/laravel-cap/compare/v1.23.2...v1.24.0
+[1.23.2]: https://github.com/oliweb-ch/laravel-cap/compare/v1.23.1...v1.23.2
+[1.23.1]: https://github.com/oliweb-ch/laravel-cap/compare/v1.23.0...v1.23.1
+[1.23.0]: https://github.com/oliweb-ch/laravel-cap/compare/v1.22.0...v1.23.0
+[1.22.0]: https://github.com/oliweb-ch/laravel-cap/compare/v1.21.0...v1.22.0
+[1.21.0]: https://github.com/oliweb-ch/laravel-cap/compare/v1.20.0...v1.21.0
+[1.20.0]: https://github.com/oliweb-ch/laravel-cap/compare/v1.18.0...v1.20.0
+[1.18.0]: https://github.com/oliweb-ch/laravel-cap/compare/v1.17.0...v1.18.0
+[1.17.0]: https://github.com/oliweb-ch/laravel-cap/compare/v1.16.0...v1.17.0
+[1.16.0]: https://github.com/oliweb-ch/laravel-cap/compare/v1.15.0...v1.16.0
+[1.15.0]: https://github.com/oliweb-ch/laravel-cap/compare/v1.14.0...v1.15.0
+[1.14.0]: https://github.com/oliweb-ch/laravel-cap/compare/v1.13.1...v1.14.0
+[1.13.1]: https://github.com/oliweb-ch/laravel-cap/compare/v1.13.0...v1.13.1
+[1.5.0]: https://github.com/oliweb-ch/laravel-cap/compare/v1.4.0...v1.5.0
+[.21.2]: https://github.com/oliweb-ch/laravel-cap/compare/1.21.1...1.21.2
 [1.13.0]: https://github.com/oliweb-ch/laravel-cap/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/oliweb-ch/laravel-cap/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/oliweb-ch/laravel-cap/compare/v1.10.0...v1.11.0
