@@ -13,10 +13,10 @@ trait WithCap
      * Throws ValidationException if the token is invalid or missing.
      * Clears the token after use (single-use).
      */
-    protected function validateCap(string $tokenProperty = 'capToken'): void
+    protected function validateCap(string $tokenProperty = 'capToken', ?string $action = null): void
     {
         $this->validate(
-            [$tokenProperty => ['required', new CapRule(app(Cap::class))]],
+            [$tokenProperty => ['required', new CapRule(app(Cap::class), $action)]],
         );
 
         // Token consumed — clear immediately

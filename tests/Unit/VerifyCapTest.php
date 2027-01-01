@@ -110,6 +110,18 @@ class VerifyCapTest extends TestCase
     }
 
     #[Test]
+    public function middleware_parameter_is_sent_as_expected_action(): void
+    {
+        Http::fake(['*' => Http::response(['success' => true])]);
+
+        Route::post('/cap-test', fn () => response('ok'))->middleware('cap.verify:login');
+
+        $this->post('/cap-test', ['cap-token' => 'valid-token', 'action' => 'register'])->assertStatus(200);
+
+        Http::assertSent(fn ($request) => $request['action'] === 'login');
+    }
+
+    #[Test]
     public function middleware_alias_rejects_missing_token_through_http_kernel(): void
     {
         Route::post('/cap-test', fn () => response('ok'))->middleware('cap.verify');

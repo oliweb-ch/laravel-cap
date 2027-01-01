@@ -42,9 +42,9 @@ class StubComponent
         $this->dispatchedEvents[] = $event;
     }
 
-    public function callValidateCap(string $prop = 'capToken'): void
+    public function callValidateCap(string $prop = 'capToken', ?string $action = null): void
     {
-        $this->validateCap($prop);
+        $this->validateCap($prop, $action);
     }
 
     public function callResetCap(string $prop = 'capToken'): void
@@ -73,6 +73,18 @@ class CapLivewireTest extends TestCase
 
         // Token cleared after use
         $this->assertSame('', $stub->capToken);
+    }
+
+    #[Test]
+    public function validate_cap_sends_the_expected_action(): void
+    {
+        Http::fake(['*' => Http::response(['success' => true])]);
+
+        $stub = $this->makeStub();
+        $stub->capToken = 'valid-token';
+        $stub->callValidateCap(action: 'login');
+
+        Http::assertSent(fn ($request) => $request['action'] === 'login');
     }
 
     #[Test]

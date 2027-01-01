@@ -43,6 +43,16 @@ class CapRuleTest extends TestCase
     }
 
     #[Test]
+    public function it_sends_the_expected_action(): void
+    {
+        Http::fake(['*' => Http::response(['success' => true])]);
+
+        Validator::make(['cap-token' => 't'], ['cap-token' => [new CapRule(action: 'register')]])->passes();
+
+        Http::assertSent(fn ($request) => $request['action'] === 'register');
+    }
+
+    #[Test]
     public function it_includes_attribute_name_in_error_message(): void
     {
         Http::fake([
