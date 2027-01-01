@@ -22,7 +22,7 @@ class CapTranslationsTest extends TestCase
         ]);
 
         $validator = Validator::make(
-            ['cap-token' => 'invalid'],
+            ['cap-token' => 'site-key:id:invalid'],
             ['cap-token' => [new CapRule]],
         );
 
@@ -42,7 +42,7 @@ class CapTranslationsTest extends TestCase
         ]);
 
         $validator = Validator::make(
-            ['cap-token' => 'invalid'],
+            ['cap-token' => 'site-key:id:invalid'],
             ['cap-token' => [new CapRule]],
         );
 
@@ -59,7 +59,7 @@ class CapTranslationsTest extends TestCase
             'https://cap.test/site-key/siteverify' => Http::response(['success' => false]),
         ]);
 
-        $request = Request::create('/test', 'POST', ['cap-token' => 'invalid']);
+        $request = Request::create('/test', 'POST', ['cap-token' => 'site-key:id:invalid']);
 
         try {
             app(VerifyCap::class)->handle($request, fn($r) => new Response('ok'));
@@ -78,7 +78,7 @@ class CapTranslationsTest extends TestCase
             'https://cap.test/site-key/siteverify' => Http::response(['success' => false]),
         ]);
 
-        $request = Request::create('/test', 'POST', ['cap-token' => 'invalid']);
+        $request = Request::create('/test', 'POST', ['cap-token' => 'site-key:id:invalid']);
 
         try {
             app(VerifyCap::class)->handle($request, fn($r) => new Response('ok'));

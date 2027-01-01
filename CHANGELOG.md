@@ -8,6 +8,17 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ---
 ## [Unreleased]
 
+## [1.24.1] — 2027-01-01
+
+### Fixed
+- An empty or malformed token is now refused without calling Cap, so it no longer dispatches `CapMisconfigured`.
+- An action mismatch is logged as a warning instead of failing silently.
+- `@cap` now validates actions with the format Cap keeps (`^[\w./-]{1,64}$`): dots are accepted, and actions over 64 characters, which Cap silently dropped, are rejected.
+
+### Upgrade notes
+- `@cap` now throws on an action longer than 64 characters: shorten it in the view and on the server.
+- Tests that use placeholder tokens such as `'valid-token'` with `Http::fake()` must use a three-part token (`'site:id:secret'`).
+
 ## [1.24.0] — 2027-01-01
 
 ### Added
@@ -614,7 +625,8 @@ pre-correction history described above; see v1.8.6.
 
 ---
 
-[Unreleased]: https://github.com/oliweb-ch/laravel-cap/compare/v1.24.0...HEAD
+[Unreleased]: https://github.com/oliweb-ch/laravel-cap/compare/v1.24.1...HEAD
+[1.24.1]: https://github.com/oliweb-ch/laravel-cap/compare/v1.24.0...v1.24.1
 [1.24.0]: https://github.com/oliweb-ch/laravel-cap/compare/v1.23.2...v1.24.0
 [1.23.2]: https://github.com/oliweb-ch/laravel-cap/compare/v1.23.1...v1.23.2
 [1.23.1]: https://github.com/oliweb-ch/laravel-cap/compare/v1.23.0...v1.23.1

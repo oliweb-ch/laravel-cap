@@ -19,7 +19,7 @@ class CapRuleTest extends TestCase
         ]);
 
         $validator = Validator::make(
-            ['cap-token' => 'valid-token'],
+            ['cap-token' => 'site-key:id:valid'],
             ['cap-token' => [new CapRule]],
         );
 
@@ -34,7 +34,7 @@ class CapRuleTest extends TestCase
         ]);
 
         $validator = Validator::make(
-            ['cap-token' => 'invalid-token'],
+            ['cap-token' => 'site-key:id:invalid'],
             ['cap-token' => [new CapRule]],
         );
 
@@ -47,7 +47,7 @@ class CapRuleTest extends TestCase
     {
         Http::fake(['*' => Http::response(['success' => true])]);
 
-        Validator::make(['cap-token' => 't'], ['cap-token' => [new CapRule(action: 'register')]])->passes();
+        Validator::make(['cap-token' => 'site-key:id:t'], ['cap-token' => [new CapRule(action: 'register')]])->passes();
 
         Http::assertSent(fn ($request) => $request['action'] === 'register');
     }
@@ -60,7 +60,7 @@ class CapRuleTest extends TestCase
         ]);
 
         $validator = Validator::make(
-            ['cap-token' => 'invalid-token'],
+            ['cap-token' => 'site-key:id:invalid'],
             ['cap-token' => [new CapRule]],
         );
 
@@ -74,7 +74,7 @@ class CapRuleTest extends TestCase
         $cap->method('verify')->willReturn(true);
 
         $validator = Validator::make(
-            ['cap-token' => 'any-token'],
+            ['cap-token' => 'site-key:id:any'],
             ['cap-token' => [new CapRule($cap)]],
         );
 

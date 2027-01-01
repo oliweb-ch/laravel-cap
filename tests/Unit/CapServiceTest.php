@@ -5,6 +5,7 @@ namespace LaravelCap\Tests\Unit;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use LaravelCap\Cap;
 use LaravelCap\Events\CapMisconfigured;
 use LaravelCap\Exceptions\CapVerificationException;
@@ -21,7 +22,7 @@ class CapServiceTest extends TestCase
             'https://cap.test/site-key/siteverify' => Http::response(['success' => true]),
         ]);
 
-        $this->assertTrue(app(Cap::class)->verify('valid-token'));
+        $this->assertTrue(app(Cap::class)->verify('site-key:id:valid'));
     }
 
     #[Test]
@@ -31,7 +32,7 @@ class CapServiceTest extends TestCase
             'https://cap.test/site-key/siteverify' => Http::response(['success' => false]),
         ]);
 
-        $this->assertFalse(app(Cap::class)->verify('invalid-token'));
+        $this->assertFalse(app(Cap::class)->verify('site-key:id:invalid'));
     }
 
     #[Test]
@@ -41,7 +42,7 @@ class CapServiceTest extends TestCase
             'https://cap.test/site-key/siteverify' => Http::response([], 500),
         ]);
 
-        $this->assertFalse(app(Cap::class)->verify('any-token'));
+        $this->assertFalse(app(Cap::class)->verify('site-key:id:any'));
     }
 
     #[Test]
@@ -51,7 +52,7 @@ class CapServiceTest extends TestCase
             'https://cap.test/site-key/siteverify' => Http::failedConnection(),
         ]);
 
-        $this->assertFalse(app(Cap::class)->verify('any-token'));
+        $this->assertFalse(app(Cap::class)->verify('site-key:id:any'));
     }
 
     #[Test]
@@ -63,7 +64,7 @@ class CapServiceTest extends TestCase
 
         $this->expectException(CapVerificationException::class);
 
-        app(Cap::class)->verifyOrFail('invalid-token');
+        app(Cap::class)->verifyOrFail('site-key:id:invalid');
     }
 
     #[Test]
@@ -73,12 +74,12 @@ class CapServiceTest extends TestCase
             'https://cap.test/site-key/siteverify' => Http::response(['success' => true]),
         ]);
 
-        app(Cap::class)->verify('my-token');
+        app(Cap::class)->verify('site-key:id:my');
 
         Http::assertSent(function (Request $request) {
             return $request->url() === 'https://cap.test/site-key/siteverify'
                 && $request['secret'] === 'test-secret'
-                && $request['response'] === 'my-token';
+                && $request['response'] === 'site-key:id:my';
         });
     }
 
@@ -89,7 +90,7 @@ class CapServiceTest extends TestCase
             'https://cap.test/site-key/siteverify' => Http::failedConnection(),
         ]);
 
-        $this->assertTrue($this->capWithFailOpen()->verify('any-token'));
+        $this->assertTrue($this->capWithFailOpen()->verify('site-key:id:any'));
     }
 
     #[Test]
@@ -99,7 +100,7 @@ class CapServiceTest extends TestCase
             'https://cap.test/site-key/siteverify' => Http::response([], 500),
         ]);
 
-        $this->assertTrue($this->capWithFailOpen()->verify('any-token'));
+        $this->assertTrue($this->capWithFailOpen()->verify('site-key:id:any'));
     }
 
     #[Test]
@@ -109,7 +110,7 @@ class CapServiceTest extends TestCase
             'https://cap.test/site-key/siteverify' => Http::response(['success' => false]),
         ]);
 
-        $this->assertFalse($this->capWithFailOpen()->verify('invalid-token'));
+        $this->assertFalse($this->capWithFailOpen()->verify('site-key:id:invalid'));
     }
 
     #[Test]
@@ -121,7 +122,7 @@ class CapServiceTest extends TestCase
             'https://cap.test/site-key/siteverify' => Http::response([], 400),
         ]);
 
-        $this->assertFalse($this->capWithFailOpen()->verify('replayed-token'));
+        $this->assertFalse($this->capWithFailOpen()->verify('site-key:id:replayed'));
     }
 
     // -------------------------------------------------------------------------
@@ -133,7 +134,7 @@ class CapServiceTest extends TestCase
     {
         Http::fake(['*' => Http::response(['success' => true])]);
 
-        app(Cap::class)->verify('my-token');
+        app(Cap::class)->verify('site-key:id:my');
 
         Http::assertSent(fn (Request $r) => array_keys($r->data()) === ['secret', 'response']);
     }
@@ -143,7 +144,7 @@ class CapServiceTest extends TestCase
     {
         Http::fake(['*' => Http::response(['success' => true])]);
 
-        app(Cap::class)->verifyOrFail('my-token', 'login');
+        app(Cap::class)->verifyOrFail('site-key:id:my', 'login');
 
         Http::assertSent(fn (Request $r) => $r['action'] === 'login');
     }
@@ -153,7 +154,7 @@ class CapServiceTest extends TestCase
     {
         Http::fake(['*' => Http::response(['success' => true])]);
 
-        app(Cap::class)->verifyDetailed('my-token', account: ['event' => 'login']);
+        app(Cap::class)->verifyDetailed('site-key:id:my', account: ['event' => 'login']);
 
         Http::assertSent(fn (Request $r) => $r['account'] === ['event' => 'login']
             && $r['remoteip'] === '127.0.0.1');
@@ -164,7 +165,7 @@ class CapServiceTest extends TestCase
     {
         Http::fake(['*' => Http::response(['success' => true])]);
 
-        app(Cap::class)->verifyDetailed('my-token', account: ['event' => 'login'], remoteip: '203.0.113.7');
+        app(Cap::class)->verifyDetailed('site-key:id:my', account: ['event' => 'login'], remoteip: '203.0.113.7');
 
         Http::assertSent(fn (Request $r) => $r['remoteip'] === '203.0.113.7');
     }
@@ -176,7 +177,7 @@ class CapServiceTest extends TestCase
         Event::fake([CapMisconfigured::class]);
         Http::fake(['*' => Http::response(['success' => false, 'error' => $error], $status)]);
 
-        $this->assertFalse($this->capWithFailOpen()->verify('my-token', 'login'));
+        $this->assertFalse($this->capWithFailOpen()->verify('site-key:id:my', 'login'));
         Event::assertNotDispatched(CapMisconfigured::class);
     }
 
@@ -190,12 +191,38 @@ class CapServiceTest extends TestCase
     }
 
     #[Test]
+    #[DataProvider('malformedTokens')]
+    public function a_malformed_token_is_refused_without_calling_cap(string $token): void
+    {
+        Http::fake();
+
+        $this->assertFalse($this->capWithFailOpen()->verify($token));
+        Http::assertNothingSent();
+    }
+
+    public static function malformedTokens(): array
+    {
+        return [[''], ['abc'], ['a:b'], ['a::c'], ['a:b:c:d']];
+    }
+
+    #[Test]
+    public function an_action_mismatch_is_logged_without_the_token(): void
+    {
+        Log::spy();
+        Http::fake(['*' => Http::response(['success' => false, 'error' => 'Action mismatch'], 403)]);
+
+        app(Cap::class)->verify('site-key:id:my', 'login');
+
+        Log::shouldHaveReceived('warning')->once()->with('Cap: action mismatch', ['expected' => 'login']);
+    }
+
+    #[Test]
     public function a_wrong_secret_is_still_reported_as_misconfiguration(): void
     {
         Event::fake([CapMisconfigured::class]);
         Http::fake(['*' => Http::response(['success' => false, 'error' => 'Invalid site key or secret'], 403)]);
 
-        $this->assertFalse(app(Cap::class)->verify('my-token'));
+        $this->assertFalse(app(Cap::class)->verify('site-key:id:my'));
         Event::assertDispatched(CapMisconfigured::class);
     }
 
@@ -213,7 +240,7 @@ class CapServiceTest extends TestCase
         $this->app['config']->set('cap.endpoint', 'https://cap.test/site-key'); // sans slash final
         $this->app->forgetInstance(Cap::class);
 
-        app(Cap::class)->verify('any-token');
+        app(Cap::class)->verify('site-key:id:any');
 
         Http::assertSent(function (Request $request) {
             return $request->url() === 'https://cap.test/site-key/siteverify';
@@ -231,7 +258,7 @@ class CapServiceTest extends TestCase
             'https://cap.test/site-key/siteverify' => Http::response([]), // {}
         ]);
 
-        $this->assertFalse(app(Cap::class)->verify('any-token'));
+        $this->assertFalse(app(Cap::class)->verify('site-key:id:any'));
     }
 
     #[Test]
@@ -241,7 +268,7 @@ class CapServiceTest extends TestCase
             'https://cap.test/site-key/siteverify' => Http::response(['success' => null]),
         ]);
 
-        $this->assertFalse(app(Cap::class)->verify('any-token'));
+        $this->assertFalse(app(Cap::class)->verify('site-key:id:any'));
     }
 
     #[Test]
@@ -252,7 +279,7 @@ class CapServiceTest extends TestCase
         ]);
 
         // Ne doit pas lever d'exception ; json() retourne null → false
-        $result = app(Cap::class)->verify('any-token');
+        $result = app(Cap::class)->verify('site-key:id:any');
         $this->assertFalse($result);
     }
 
@@ -272,7 +299,7 @@ class CapServiceTest extends TestCase
             ]),
         ]);
 
-        $result = app(Cap::class)->verifyDetailed('valid-token');
+        $result = app(Cap::class)->verifyDetailed('site-key:id:valid');
 
         $this->assertTrue($result['success']);
         $this->assertSame([], $result['riskFlags']);
@@ -287,7 +314,7 @@ class CapServiceTest extends TestCase
             'https://cap.test/site-key/siteverify' => Http::response(['success' => false]),
         ]);
 
-        $result = app(Cap::class)->verifyDetailed('invalid-token');
+        $result = app(Cap::class)->verifyDetailed('site-key:id:invalid');
 
         $this->assertFalse($result['success']);
     }
@@ -299,7 +326,7 @@ class CapServiceTest extends TestCase
             'https://cap.test/site-key/siteverify' => Http::response([], 500),
         ]);
 
-        $result = app(Cap::class)->verifyDetailed('any-token');
+        $result = app(Cap::class)->verifyDetailed('site-key:id:any');
 
         $this->assertFalse($result['success']);
     }
@@ -311,7 +338,7 @@ class CapServiceTest extends TestCase
             'https://cap.test/site-key/siteverify' => Http::response([], 500),
         ]);
 
-        $result = $this->capWithFailOpen()->verifyDetailed('any-token');
+        $result = $this->capWithFailOpen()->verifyDetailed('site-key:id:any');
 
         $this->assertTrue($result['success']);
     }
